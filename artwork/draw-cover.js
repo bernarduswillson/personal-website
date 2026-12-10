@@ -1,4 +1,4 @@
-import portraitUrl from '../assets/bernardus-portrait.webp';
+import portraitUrl from './bernardus-portrait.webp';
 
 function drawReview(ctx, x, lines, reviewer) {
   const firstBaseline = 494;
@@ -14,7 +14,7 @@ function drawReview(ctx, x, lines, reviewer) {
   ctx.fillText(reviewer, x, firstBaseline + (lines.length - 1) * lineHeight + 39);
 }
 
-// The fallback and the WebGL texture share the same printed artwork.
+// Master artwork for exporting the full-size and preview WebPs used by the site.
 export async function drawCover(canvas) {
   const portrait = new Image();
   portrait.src = portraitUrl;

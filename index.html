@@ -3,11 +3,21 @@
   <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#eee9df" media="(max-width: 767px), (hover: none) and (pointer: coarse)">
     <meta name="theme-color" content="#222222">
     <meta name="description" content="A personal website by Bernardus Willson, software engineer based in Jakarta.">
     <title>Bernardus Willson</title>
+    <link rel="stylesheet" href="/src/styles.css">
+    <noscript><style>.book-intro { display: none !important; }</style></noscript>
   </head>
   <body>
+    <div class="book-intro" role="status">
+      <span class="visually-hidden">Opening the book</span>
+      <div class="intro-imprint" aria-hidden="true">
+        <span class="intro-title">Off the Record</span>
+        <span class="intro-author">Bernardus Willson</span>
+      </div>
+    </div>
     <main>
       <section class="desktop" aria-labelledby="name">
         <h1 id="name" class="visually-hidden">Bernardus Willson</h1>
@@ -17,8 +27,10 @@
 
           <div class="book-fallback" aria-hidden="true">
             <div class="fallback-cover">
-              <canvas class="cover-art" aria-hidden="true"></canvas>
-              <span class="cover-loading">Bernardus Willson</span>
+              <picture>
+                <source media="not ((max-width: 767px) or ((hover: none) and (pointer: coarse)))" srcset="./src/assets/book-cover.webp">
+                <img class="cover-art" alt="" width="1500" height="2000" fetchpriority="high" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
+              </picture>
             </div>
             <div class="fallback-spread">
               <div class="fallback-page">
@@ -52,10 +64,12 @@
       </section>
 
       <section class="mobile" aria-labelledby="mobile-title">
-        <div>
-          <p class="mobile-name">Bernardus Willson</p>
-          <h1 id="mobile-title">Open on<br>desktop.</h1>
-          <p>This book is best opened on a desktop or laptop.</p>
+        <div class="mobile-title-page">
+          <header class="intro-imprint">
+            <h1 id="mobile-title" class="intro-title">Off the Record</h1>
+            <p class="intro-author">Bernardus Willson</p>
+          </header>
+          <p class="mobile-note">Mobile isn’t supported yet.<br>Open this website on desktop.</p>
         </div>
       </section>
     </main>

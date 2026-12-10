@@ -47,7 +47,7 @@ export function enableBookScroll(desktop, stage, mobile, motion) {
   }
 
   window.addEventListener('wheel', (event) => {
-    if (mobile.matches || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey ||
+    if (desktop.inert || mobile.matches || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey ||
         !event.deltaY || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     event.preventDefault();
     const direction = Math.sign(event.deltaY);
@@ -72,7 +72,7 @@ export function enableBookScroll(desktop, stage, mobile, motion) {
   }, { passive: false });
 
   window.addEventListener('keydown', (event) => {
-    if (mobile.matches || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+    if (desktop.inert || mobile.matches || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
         event.target.closest?.('input, textarea, select, button:not(.scroll-hint), [contenteditable="true"]') ||
         (event.key === ' ' && event.target.closest?.('.scroll-hint'))) return;
     const down = ['ArrowDown', 'PageDown', 'End'].includes(event.key);

@@ -1,7 +1,5 @@
 import '@fontsource/baskervville/latin-400.css';
-import './styles.css';
 import { enableBookScroll } from './book/scroll.js';
-import { drawCover } from './book/cover.js';
 
 const desktop = document.querySelector('.desktop');
 const stage = desktop.querySelector('.book-stage');
@@ -11,6 +9,38 @@ const contact = desktop.querySelector('.contact');
 const hint = stage.querySelector('.scroll-hint');
 const mobile = matchMedia('(max-width: 767px), (hover: none) and (pointer: coarse)');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
+const intro = document.querySelector('.book-intro');
+const introStart = performance.now();
+intro.hidden = mobile.matches;
+desktop.inert = !intro.hidden;
+let revealing = false;
+// Let the illustrated edition remain usable if a 3D asset request stalls.
+const introDeadline = setTimeout(revealBook, 8000);
+
+async function revealBook() {
+  clearTimeout(introDeadline);
+  if (mobile.matches) {
+    intro.hidden = true;
+    desktop.inert = false;
+  }
+  if (intro.hidden || revealing) return;
+  revealing = true;
+  try {
+    if (!motion.matches) {
+      // Give the browser a paint between preparing the scene and fading the title page.
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      await intro.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: 650,
+        delay: Math.max(0, 650 - (performance.now() - introStart)),
+        easing: 'ease-in-out',
+        fill: 'forwards',
+      }).finished;
+    }
+  } finally {
+    intro.hidden = true;
+    desktop.inert = false;
+  }
+}
 
 const biography = document.querySelector('#biography').textContent.trim();
 document.querySelector('#accessible-bio').textContent = biography;
@@ -57,19 +87,18 @@ async function loadBook() {
 
   try {
     const coverArt = fallback.querySelector('.cover-art');
-    if (!coverArt.hasAttribute('data-ready')) {
-      await drawCover(coverArt);
-      coverArt.dataset.ready = '';
-    }
-    if (mobile.matches) return;
     const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
-    if (!context) return;
-    const { mountBook } = await import('./book/scene.js');
+    if (!context) {
+      await coverArt.decode();
+      return;
+    }
+    const [{ mountBook }] = await Promise.all([import('./book/scene.js'), coverArt.decode()]);
     if (mobile.matches) return;
 
     book = await mountBook(canvas, context, biography, coverArt);
     new ResizeObserver(queueUpdate).observe(stage);
     canvas.hidden = false;
+    update();
     fallback.hidden = true;
 
     canvas.addEventListener('webglcontextlost', (event) => {
@@ -85,13 +114,17 @@ async function loadBook() {
       queueUpdate();
     });
   } catch (error) {
+    canvas.hidden = true;
+    fallback.hidden = false;
     console.warn('Using the illustrated book instead.', error);
   } finally {
     loading = false;
+    void revealBook();
   }
 }
 
 function adapt() {
+  if (mobile.matches) void revealBook();
   queueUpdate();
   void loadBook().then(queueUpdate);
 }

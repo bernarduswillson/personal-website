@@ -1,4 +1,6 @@
 :root {
+  --title-paper: #eee9df;
+  --title-ink: #332e29;
   font-family: system-ui, sans-serif;
   color: #ebebeb;
   background: #222222;
@@ -26,6 +28,52 @@ body, h1, p { margin: 0; }
 }
 
 .desktop { position: relative; height: 235svh; }
+
+.book-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  background: var(--title-paper);
+  color: var(--title-ink);
+}
+.intro-imprint {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+}
+.book-intro .intro-imprint { transform: translateY(-3vh); }
+.intro-title {
+  font: italic 400 clamp(2.5rem, 4vw, 4.2rem)/1.04 Georgia, serif;
+  letter-spacing: -0.045em;
+}
+.intro-author {
+  font: 500 0.68rem/1.4 system-ui, sans-serif;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+.intro-imprint::after {
+  content: "";
+  width: 3.75rem;
+  height: 1px;
+  margin-top: 8px;
+  background: #8f7962;
+}
+.book-intro .intro-imprint::after {
+  animation: imprint-rule 2.4s ease-in-out infinite alternate;
+}
+@keyframes imprint-rule {
+  from { transform: scaleX(0.34); opacity: 0.45; }
+  to { transform: scaleX(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .book-intro .intro-imprint::after { animation: none; }
+}
+body:has(.desktop[inert]) { overflow-y: hidden; }
+/* Keep the printed cover reachable even if the entry module fails to load. */
+body:not(:has(.desktop[inert])) .book-intro { animation: uncover-print 0s 8s forwards; }
+@keyframes uncover-print { to { visibility: hidden; } }
 .desktop::before, .desktop::after {
   content: "";
   position: absolute;
@@ -142,16 +190,18 @@ body::-webkit-scrollbar { display: none; }
 
 .fallback-cover {
   position: relative;
-  width: min(54cqh, 56cqw);
-  aspect-ratio: 0.75;
+  /* Match the closed case in the orthographic camera's height- and width-limited views. */
+  width: min(50.1cqh, 44.18cqw);
+  aspect-ratio: 2.62 / 3.62;
   overflow: hidden;
   border-left: 1px solid #cfc8bb;
   border-radius: 2px 6px 6px 2px;
   color: #242424;
-  background: #e9e4da;
+  background: #e9e4da url('./assets/book-cover-preview.webp?inline') center / 100% 100% no-repeat;
   box-shadow: 1px 2px #b3a697, 2px 3px #d0c6b6, 3px 4px 4px #21130950, 7px 8px 14px #21130935;
-  transform: translateY(-4%);
+  transform: translateY(-4.42%);
 }
+.fallback-cover picture { display: block; height: 100%; }
 .cover-art { display: block; width: 100%; height: 100%; }
 .fallback-cover::after {
   content: "";
@@ -161,8 +211,6 @@ body::-webkit-scrollbar { display: none; }
   mix-blend-mode: multiply;
   pointer-events: none;
 }
-.cover-loading { position: absolute; inset: 70% 0 auto; text-align: center; font: 3.2cqh var(--serif); }
-.cover-art[data-ready] + .cover-loading { display: none; }
 
 .fallback-spread {
   display: none;
@@ -211,23 +259,26 @@ body::-webkit-scrollbar { display: none; }
 .mobile { display: none; }
 
 @media (max-width: 767px), (hover: none) and (pointer: coarse) {
-  :root { overflow: visible; }
+  :root { overflow: visible; background: var(--title-paper); }
   body { height: auto; overflow: visible; scroll-snap-type: none; }
-  .desktop { display: none; }
+  .desktop, .book-intro { display: none; }
   .mobile {
     display: grid;
     min-height: 100svh;
     place-items: center;
-    padding: 2rem;
-    background: radial-gradient(ellipse at 32% 32%, #646464, #2d2d2d 72%);
+    padding: 2rem 1.5rem max(2rem, 10svh);
+    color: var(--title-ink);
+    text-align: center;
   }
-
-  .mobile-name { color: #d2d2d2; font-size: 0.9375rem; }
-  .mobile h1 {
-    margin-block: 1.25rem;
-    font: 400 clamp(3.5rem, 15vw, 6.5rem)/0.89 var(--serif);
-    letter-spacing: -0.055em;
+  .mobile-title-page {
+    display: grid;
+    justify-items: center;
+    gap: 1.75rem;
   }
-
-  .mobile p:last-child { max-width: 29ch; color: #e9e9e9; line-height: 1.6; }
+  .mobile .intro-title { font-size: clamp(2.65rem, 11.5vw, 3.5rem); }
+  .mobile-note {
+    color: #5e554c;
+    font: 400 1.125rem/1.25 var(--serif);
+    text-wrap: balance;
+  }
 }

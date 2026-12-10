@@ -8,7 +8,8 @@ import { shadowTexture, windowTransmission } from './textures.js';
 import walnutUrl from '../assets/walnut-desk.webp';
 
 export async function mountBook(canvas, context, biography, coverArt) {
-  const walnut = await new TextureLoader().loadAsync(walnutUrl);
+  // Match the same-origin CSS image request so the first frame can reuse the desk texture.
+  const walnut = await new TextureLoader().setCrossOrigin(undefined).loadAsync(walnutUrl);
   walnut.colorSpace = SRGBColorSpace;
   walnut.wrapS = walnut.wrapT = MirroredRepeatWrapping;
   walnut.anisotropy = 4;

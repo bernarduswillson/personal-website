@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, CanvasTexture, CatmullRomCurve3, DoubleSide, Group, MathUtils, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry,
+  BoxGeometry, Texture, CatmullRomCurve3, DoubleSide, Group, MathUtils, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry,
   SRGBColorSpace, Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -41,9 +41,10 @@ export function createBook(biography, coverArt) {
   back.position.set(WIDTH / 2, 0, -COVER_Z);
   body.add(back);
 
-  const coverMap = new CanvasTexture(coverArt);
+  const coverMap = new Texture(coverArt);
   coverMap.colorSpace = SRGBColorSpace;
   coverMap.anisotropy = 4;
+  coverMap.needsUpdate = true;
   const printedFace = new MeshStandardMaterial({ map: coverMap, roughness: 0.9 });
   const front = new Mesh(board, [wrap, wrap, wrap, wrap, printedFace, wrap]);
   front.castShadow = true;
