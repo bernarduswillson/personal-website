@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="380" viewBox="0 0 60 380" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="cloth" x2=".9" y2=".35" gradientUnits="objectBoundingBox">
+      <stop stop-color="#393736"/>
+      <stop offset=".52" stop-color="#514e4c"/>
+      <stop offset="1" stop-color="#403e3d"/>
+    </linearGradient>
+    <clipPath id="ribbon-outline">
+      <path d="M0 0H65V380H58L53 373L49 380H0Z"/>
+    </clipPath>
+  </defs>
+  <path d="M4 -2 C12 35 26 98 22 143 C20 168 6 184 6 218 C6 251 16 266 19 287 C22 317 44 338 50 360 L55 381"
+        fill="none" stroke="url(#cloth)" stroke-width="10" clip-path="url(#ribbon-outline)"/>
+</svg>

@@ -1,6 +1,6 @@
 import {
   AmbientLight, DirectionalLight, Group, MathUtils, Mesh, MeshBasicMaterial,
-  OrthographicCamera, PlaneGeometry, Scene, Vector3, WebGLRenderer,
+  OrthographicCamera, PlaneGeometry, PointLight, Scene, Vector3, WebGLRenderer,
 } from 'three';
 import { bendPage, createBook, PAGE_HEIGHT, PAGE_WIDTH, WIDTH } from './model.js';
 import { shadowTexture } from './textures.js';
@@ -17,16 +17,17 @@ export function mountBook(canvas, context, biography, coverArt) {
 
   const key = new DirectionalLight('#ffffff', 2.2);
   key.position.set(-4, 6, 8);
+  const windowLight = new PointLight('#fff1db', 24);
+  windowLight.position.set(-2.8, 3.2, 4.1);
   const rim = new DirectionalLight('#ffffff', 0.55);
   rim.position.set(6, 1, -2);
-  scene.add(key, rim);
+  scene.add(key, windowLight, rim);
 
   const shadow = new Mesh(
     new PlaneGeometry(1, 1),
     new MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false }),
   );
-  shadow.position.set(0.25, -0.52, -1.6);
-  shadow.rotation.z = -0.33;
+  shadow.position.z = -1.6;
   scene.add(shadow);
 
   const display = new Group();
@@ -69,6 +70,10 @@ export function mountBook(canvas, context, biography, coverArt) {
     const lift = Math.sin(opening * Math.PI);
     const aspect = width / height;
 
+    // Blend the cover's window light into the even reading light of the spread.
+    windowLight.intensity = 24 * (1 - opening);
+    key.intensity = MathUtils.lerp(1.4, 2.2, opening);
+
     display.rotation.set(
       0.035 * (1 - opening) + 0.11 * lift,
       -0.065 * (1 - opening) + 0.10 * lift,
@@ -78,14 +83,20 @@ export function mountBook(canvas, context, biography, coverArt) {
     body.position.x = MathUtils.lerp(-WIDTH / 2, 0, opening);
     cover.rotation.y = -Math.PI * opening;
     leaf.rotation.y = -Math.PI * turning;
-    leaf.position.z = MathUtils.lerp(0.192, 0.303, turning);
     if (turning !== previousTurn) {
       const flex = Math.sin(turning * Math.PI);
-      bendPage(leafFront, 1, flex);
-      bendPage(leafBack, -1, flex);
+      const orientation = Math.cos(turning * Math.PI);
+      const clearance = 0.012 * (1 - turning);
+      bendPage(leafFront, 1, flex, orientation, clearance);
+      bendPage(leafBack, -1, flex, orientation, clearance);
       previousTurn = turning;
     }
-    shadow.scale.set(MathUtils.lerp(5.4, 7.8, opening), 5.45, 1);
+    // The back board stays flat as the front cover moves past the spine.
+    const leftEdge = Math.min(0, WIDTH * Math.cos(cover.rotation.y));
+    const footprintWidth = WIDTH - leftEdge;
+    shadow.position.x = body.position.x + leftEdge + footprintWidth / 2 + 0.045;
+    shadow.position.y = display.position.y - 0.075;
+    shadow.scale.set(footprintWidth * 1.23, 4.46, 1);
 
     const framing = Math.max(MathUtils.lerp(5.23, 4.7, opening), MathUtils.lerp(3.9, 5.93, opening) / aspect);
     camera.left = -framing * aspect / 2;

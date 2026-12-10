@@ -1,4 +1,4 @@
-import { CanvasTexture, SRGBColorSpace } from 'three';
+import { CanvasTexture, RepeatWrapping, SRGBColorSpace } from 'three';
 
 function makeTexture(width, height, paint, grain = 0) {
   const canvas = document.createElement('canvas');
@@ -72,7 +72,7 @@ function drawParagraph(ctx, text, y) {
 }
 
 export function pageTexture(side, biography) {
-  const left = side === 'left';
+  const left = side === 'left' || side === 'endpaper';
   return makeTexture(1020, 1360, (ctx, width, height) => {
     ctx.scale(width / 768, height / 1024);
     const paper = ctx.createLinearGradient(left ? 768 : 0, 0, left ? 0 : 768, 0);
@@ -82,7 +82,7 @@ export function pageTexture(side, biography) {
     paper.addColorStop(1, '#e8e8e8');
     ctx.fillStyle = paper;
     ctx.fillRect(0, 0, 768, 1024);
-    if (side === 'blank') return;
+    if (side === 'blank' || side === 'endpaper') return;
 
     ctx.fillStyle = secondaryInk;
     ctx.font = 'bold 28px Helvetica, Arial, sans-serif';
@@ -123,12 +123,32 @@ export function edgeTexture() {
 }
 
 export function shadowTexture() {
-  return makeTexture(128, 128, (ctx, width, height) => {
-    const shadow = ctx.createRadialGradient(64, 64, 11, 64, 64, 64);
-    shadow.addColorStop(0, 'rgba(9, 9, 9, 0.86)');
-    shadow.addColorStop(0.49, 'rgba(10, 10, 10, 0.53)');
-    shadow.addColorStop(1, 'rgba(10, 10, 10, 0)');
-    ctx.fillStyle = shadow;
-    ctx.fillRect(0, 0, width, height);
+  return makeTexture(256, 256, (ctx) => {
+    ctx.shadowColor = 'rgba(46, 40, 34, 0.32)';
+    ctx.shadowBlur = 11;
+    // Draw off-canvas so the texture contains just the soft shadow.
+    ctx.shadowOffsetX = 256;
+    ctx.fillRect(24 - 256, 24, 208, 208);
   });
+}
+
+export function ribbonTexture(repeats) {
+  const texture = makeTexture(64, 64, (ctx, width, height) => {
+    ctx.fillStyle = '#42403f';
+    ctx.fillRect(0, 0, width, height);
+    for (let y = 0; y < height; y += 4) {
+      for (let x = (y / 2) % 8 - 8; x < width; x += 8) {
+        ctx.fillStyle = '#535150';
+        ctx.fillRect(x, y, 6, 2);
+        ctx.fillStyle = '#353433';
+        ctx.fillRect(x + 2, y + 2, 4, 1);
+      }
+    }
+    ctx.fillStyle = '#686563';
+    ctx.fillRect(2, 0, 2, height);
+    ctx.fillRect(width - 4, 0, 2, height);
+  });
+  texture.wrapT = RepeatWrapping;
+  texture.repeat.y = repeats;
+  return texture;
 }
