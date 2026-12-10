@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#222222">
+    <meta name="description" content="A personal website by Bernardus Willson, software engineer based in Jakarta.">
+    <title>Bernardus Willson</title>
+  </head>
+  <body>
+    <main>
+      <section class="desktop" aria-labelledby="name">
+        <h1 id="name" class="visually-hidden">Bernardus Willson</h1>
+
+        <div class="book-stage">
+          <canvas class="book-canvas" aria-hidden="true" hidden></canvas>
+
+          <div class="book-fallback" aria-hidden="true">
+            <div class="fallback-cover">
+              <canvas class="cover-art" aria-hidden="true"></canvas>
+              <span class="cover-loading">Bernardus Willson</span>
+            </div>
+            <div class="fallback-spread">
+              <div class="fallback-page">
+                <span>About me</span>
+                <strong>Bernardus Willson</strong>
+                <div class="portrait-placeholder">Portrait pending</div>
+                <p id="biography">I’m Bernardus, a software engineer in Jakarta. I build search, checkout, and payment systems that make online shopping run smoothly.</p>
+              </div>
+              <div class="fallback-page">
+                <span>The full story</span>
+                <strong>Classified.</strong>
+                <i></i><i></i>
+                <small>Want the unredacted version?</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact" hidden>
+            <p class="visually-hidden" id="accessible-bio"></p>
+            <p class="visually-hidden">The full story is redacted. Want the unredacted version?</p>
+            <nav aria-label="Contact Bernardus">
+              <a href="https://linkedin.com/in/bernarduswillson" aria-label="LinkedIn" title="LinkedIn"><img src="/icons/linkedin.svg" alt=""></a>
+              <a href="https://github.com/bernarduswillson" aria-label="GitHub" title="GitHub"><img src="/icons/github.svg" alt=""></a>
+              <a href="mailto:bernardus.willson@gmail.com" aria-label="Email" title="Email"><img src="/icons/envelope.svg" alt=""></a>
+              <a href="https://wa.me/6281284085584" aria-label="WhatsApp" title="WhatsApp"><img src="/icons/whatsapp.svg" alt=""></a>
+            </nav>
+          </div>
+
+          <p class="scroll-hint"><span>Scroll to open</span></p>
+        </div>
+      </section>
+
+      <section class="mobile" aria-labelledby="mobile-title">
+        <div>
+          <p class="mobile-name">Bernardus Willson</p>
+          <h1 id="mobile-title">Open on<br>desktop.</h1>
+          <p>This book is best opened on a desktop or laptop.</p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
