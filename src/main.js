@@ -1,10 +1,10 @@
 import '@fontsource/baskervville/latin-400.css';
 import './styles.css';
-import { drawCover } from './cover.js';
+import { drawCover } from './book/cover.js';
 
 const desktop = document.querySelector('.desktop');
 const stage = desktop.querySelector('.book-stage');
-const canvas = stage.querySelector('canvas');
+const canvas = stage.querySelector('.book-canvas');
 const fallback = stage.querySelector('.book-fallback');
 const contact = stage.querySelector('.contact');
 const hint = stage.querySelector('.scroll-hint span');
@@ -34,7 +34,15 @@ function update() {
     hint.textContent = open ? 'Scroll up to close' : 'Scroll to open';
   }
 
-  book?.pose(motion.matches ? Number(open) : progress);
+  if (!book || canvas.hidden) return;
+  book.pose(motion.matches ? Number(open) : progress, stage.clientWidth, stage.clientHeight);
+  if (open) {
+    const { x, y, angle, size } = book.getContactLayout();
+    contact.style.setProperty('--contact-x', `${x}px`);
+    contact.style.setProperty('--contact-y', `${y}px`);
+    contact.style.setProperty('--contact-angle', `${angle}rad`);
+    contact.style.setProperty('--contact-size', `${size}px`);
+  }
 }
 
 function queueUpdate() {
@@ -54,10 +62,11 @@ async function loadBook() {
     if (mobile.matches) return;
     const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
     if (!context) return;
-    const { mountBook } = await import('./book.js');
+    const { mountBook } = await import('./book/scene.js');
     if (mobile.matches) return;
 
-    book = mountBook(canvas, context, stage, contact, queueUpdate, biography, coverArt);
+    book = mountBook(canvas, context, biography, coverArt);
+    new ResizeObserver(queueUpdate).observe(stage);
     canvas.hidden = false;
     fallback.hidden = true;
 

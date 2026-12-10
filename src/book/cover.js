@@ -1,3 +1,5 @@
+import portraitUrl from '../assets/bernardus-portrait.webp';
+
 function drawReview(ctx, x, lines, reviewer) {
   const firstBaseline = 494;
   const lineHeight = 33;
@@ -15,7 +17,7 @@ function drawReview(ctx, x, lines, reviewer) {
 // The fallback and the WebGL texture share the same printed artwork.
 export async function drawCover(canvas) {
   const portrait = new Image();
-  portrait.src = '/bernardus-portrait.webp';
+  portrait.src = portraitUrl;
   await Promise.all([portrait.decode(), document.fonts.load('100px Baskervville')]);
 
   canvas.width = 1500;
