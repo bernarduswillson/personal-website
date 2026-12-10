@@ -1,4 +1,5 @@
 import '@fontsource/baskervville/latin-400.css';
+import { printSpread } from './book/spread.js';
 import { enableBookScroll } from './book/scroll.js';
 
 const desktop = document.querySelector('.desktop');
@@ -42,8 +43,8 @@ async function revealBook() {
   }
 }
 
-const biography = document.querySelector('#biography').textContent.trim();
-document.querySelector('#accessible-bio').textContent = biography;
+const authorPage = document.querySelector('#author-page');
+const storyPage = document.querySelector('#story-page');
 
 let book;
 let loading = false;
@@ -66,14 +67,20 @@ function update() {
     hint.querySelector('span').textContent = open ? 'Scroll up or click to close' : 'Scroll or click to open';
   }
 
-  if (!book || canvas.hidden) return;
-  book.pose(motion.matches ? Number(open) : progress, stage.clientWidth, stage.clientHeight);
-  if (open) {
-    const { x, y, angle, size } = book.getContactLayout();
-    contact.style.setProperty('--contact-x', `${x}px`);
-    contact.style.setProperty('--contact-y', `${y}px`);
-    contact.style.setProperty('--contact-angle', `${angle}rad`);
-    contact.style.setProperty('--contact-size', `${size}px`);
+  const threeVisible = book && !canvas.hidden;
+  if (threeVisible) book.pose(motion.matches ? Number(open) : progress, stage.clientWidth, stage.clientHeight);
+  if (!open) return;
+
+  let bounds;
+  if (threeVisible) {
+    bounds = book.getSpreadBounds();
+  } else {
+    const left = authorPage.getBoundingClientRect();
+    const right = storyPage.getBoundingClientRect();
+    bounds = { left: left.left, top: left.top, width: right.right - left.left, height: left.height };
+  }
+  for (const [property, value] of Object.entries(bounds)) {
+    contact.style[property] = `${value}px`;
   }
 }
 
@@ -87,15 +94,19 @@ async function loadBook() {
 
   try {
     const coverArt = fallback.querySelector('.cover-art');
+    const printed = printSpread(authorPage, storyPage,
+      document.querySelector('#biography').textContent,
+      document.querySelector('#author-aside').textContent,
+      document.querySelector('#invitation').textContent);
     const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
     if (!context) {
-      await coverArt.decode();
+      await printed;
       return;
     }
-    const [{ mountBook }] = await Promise.all([import('./book/scene.js'), coverArt.decode()]);
+    const [{ mountBook }] = await Promise.all([import('./book/scene.js'), coverArt.decode(), printed]);
     if (mobile.matches) return;
 
-    book = await mountBook(canvas, context, biography, coverArt);
+    book = await mountBook(canvas, context, coverArt, authorPage, storyPage);
     new ResizeObserver(queueUpdate).observe(stage);
     canvas.hidden = false;
     update();

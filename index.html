@@ -33,18 +33,8 @@
               </picture>
             </div>
             <div class="fallback-spread">
-              <div class="fallback-page">
-                <span>About me</span>
-                <strong>Bernardus Willson</strong>
-                <div class="portrait-placeholder">Portrait pending</div>
-                <p id="biography">I’m Bernardus, a software engineer in Jakarta. I build search, checkout, and payment systems that make online shopping run smoothly.</p>
-              </div>
-              <div class="fallback-page">
-                <span>The full story</span>
-                <strong>Classified.</strong>
-                <i></i><i></i>
-                <small>Want the unredacted version?</small>
-              </div>
+              <canvas class="printed-page" id="author-page"></canvas>
+              <div class="ribbon-page"><canvas class="printed-page" id="story-page"></canvas></div>
             </div>
           </div>
 
@@ -52,8 +42,11 @@
         </div>
 
         <div id="book-contact" class="contact" hidden>
-          <p class="visually-hidden" id="accessible-bio"></p>
-          <p class="visually-hidden">The full story is redacted. Want the unredacted version?</p>
+          <p class="visually-hidden" id="biography">I listen for the things that hold a business back. A team losing hours to a routine. An idea too costly to try. That’s where I start writing software.</p>
+          <p class="visually-hidden" id="author-aside">I love hearing “We can do that now.”</p>
+          <a class="cv-download" href="https://raw.githubusercontent.com/bernarduswillson/cv/main/CV_Bernardus%20Willson.pdf" download="CV_Bernardus Willson.pdf"><span>Download CV</span><small>PDF ↓</small></a>
+          <p class="visually-hidden">Beneath the ink. I crossed out [redacted]. A page later, my thumb still knew the shape of the letters.</p>
+          <p class="visually-hidden" id="invitation">Ask me what I crossed out.</p>
           <nav aria-label="Contact Bernardus">
             <a href="https://linkedin.com/in/bernarduswillson" aria-label="LinkedIn" title="LinkedIn"><img src="/icons/linkedin.svg" alt=""></a>
             <a href="https://github.com/bernarduswillson" aria-label="GitHub" title="GitHub"><img src="/icons/github.svg" alt=""></a>

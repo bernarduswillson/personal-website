@@ -144,41 +144,49 @@ body::-webkit-scrollbar { display: none; }
 
 .contact {
   position: fixed;
-  left: var(--contact-x, 62%);
-  top: var(--contact-y, 56%);
-  transform: translateY(-50%) rotate(var(--contact-angle, 0rad));
-  transform-origin: left center;
+  container-type: size;
+  pointer-events: none;
 }
-
-.contact nav { display: flex; gap: clamp(4px, 0.65vw, 12px); }
-.contact a {
+.contact nav, .cv-download {
+  position: absolute;
+  top: 88%;
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+.contact nav {
+  left: 57.03%;
+  display: flex;
+  gap: clamp(2px, 0.45cqw, 6px);
+}
+.contact nav a {
   display: grid;
   place-items: center;
-  width: clamp(30px, calc(var(--contact-size, 20px) * 1.85), 54px);
+  width: clamp(26px, 4.1cqw, 44px);
   aspect-ratio: 1;
-  border: 1px solid #62626288;
   border-radius: 50%;
-  background: #f7f7f766;
 }
-.contact img { width: 50%; height: 50%; }
-.contact a:hover, .contact a:focus-visible { background: #d9d9d9; border-color: #454545; }
-.contact a:focus-visible { outline: 2px solid #454545; outline-offset: 2px; }
-
-.portrait-placeholder {
-  display: grid;
-  align-content: end;
-  width: 54%;
-  aspect-ratio: 1;
-  padding: 4%;
-  margin: 4% 0;
-  color: #373737;
-  background: radial-gradient(circle at 50% 34%, #7d7d7d 0 15%, transparent 15.5%),
-    radial-gradient(ellipse at 50% 82%, #7d7d7d 0 29%, transparent 29.5%), #c8c8c8;
-  border: 5px solid white;
-  transform: rotate(-3deg);
-  font: 0.58em/1 monospace;
+.contact img { width: 52%; height: 52%; opacity: 0.82; }
+.contact nav a:hover, .contact nav a:focus-visible { background: #65513b1f; }
+.contact a:focus-visible { outline: 2px solid #55483b; outline-offset: 2px; }
+.cv-download {
+  left: 5.21%;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.75em;
+  padding-block: 0.35em;
+  color: #332e29;
+  font: 400 clamp(14px, 2.1cqw, 24px)/1.25 var(--serif);
+  text-decoration: none;
 }
-#biography { font: 0.8em/1.45 var(--serif); }
+.cv-download small {
+  color: #55483b;
+  font: 500 0.63em/1 system-ui, sans-serif;
+  letter-spacing: 0.08em;
+}
+.cv-download:hover span, .cv-download:focus-visible span {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 
 .book-fallback {
   width: 100%;
@@ -214,29 +222,18 @@ body::-webkit-scrollbar { display: none; }
 
 .fallback-spread {
   display: none;
-  width: min(118cqh, 89cqw);
-  aspect-ratio: 1.43;
-  grid-template-columns: 1fr 1fr;
-  border: 6px solid #e5e5e5;
-  border-radius: 5px;
+  width: min(100cqh, 88cqw);
+  aspect-ratio: 1.448;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: min(1.5cqh, 1.32cqw) min(0.95cqh, 0.84cqw);
+  transform: translateY(-4.42%);
+  border-radius: 4px;
+  background: #ded8cc;
   box-shadow: 2px 3px 4px #21130950, 6px 7px 14px #21130935;
-  color: #2a2a2a;
 }
-
-.fallback-page {
-  display: flex;
-  flex-direction: column;
-  gap: clamp(0.25rem, 0.7cqh, 0.6rem);
-  padding: 12% 14%;
-  background: linear-gradient(90deg, #f0f0f0 86%, #bbbbbb);
-  font: clamp(1rem, 2.45cqh, 1.75rem)/1.05 var(--serif);
-}
-
-.fallback-page + .fallback-page {
-  position: relative;
-  background: linear-gradient(90deg, #bbbbbb, #f0f0f0 14%);
-}
-.fallback-page + .fallback-page::after {
+.printed-page { display: block; width: 100%; height: 100%; min-height: 0; }
+.ribbon-page { position: relative; min-height: 0; }
+.ribbon-page::after {
   content: "";
   position: absolute;
   inset: 0 auto -8% 0;
@@ -244,18 +241,8 @@ body::-webkit-scrollbar { display: none; }
   background: url('./assets/ribbon.svg') left top / 100% 100% no-repeat;
   pointer-events: none;
 }
-.fallback-page i { height: 0.45em; width: 82%; background: #242424; }
-.fallback-page i:first-of-type { margin-top: 0.35em; }
-.fallback-page i:nth-of-type(even) { width: 62%; }
-.fallback-page strong { margin-top: 0.24em; font: 400 1.32em/1 var(--serif); }
-.fallback-page small { font: 0.63em/1.35 system-ui, sans-serif; }
 [data-open="true"] .fallback-cover { display: none; }
 [data-open="true"] .fallback-spread { display: grid; }
-.desktop:has(.book-fallback:not([hidden])) .contact {
-  left: calc(50% + min(8.4svh, 6.35vw));
-  top: calc(50% + min(14svh, 10.5vw));
-}
-
 .mobile { display: none; }
 
 @media (max-width: 767px), (hover: none) and (pointer: coarse) {

@@ -7,7 +7,7 @@ import { bendPage, createBook, PAGE_HEIGHT, PAGE_WIDTH, WIDTH } from './model.js
 import { shadowTexture, windowTransmission } from './textures.js';
 import walnutUrl from '../assets/walnut-desk.webp';
 
-export async function mountBook(canvas, context, biography, coverArt) {
+export async function mountBook(canvas, context, coverArt, authorPage, storyPage) {
   // Match the same-origin CSS image request so the first frame can reuse the desk texture.
   const walnut = await new TextureLoader().setCrossOrigin(undefined).loadAsync(walnutUrl);
   walnut.colorSpace = SRGBColorSpace;
@@ -55,7 +55,7 @@ export async function mountBook(canvas, context, biography, coverArt) {
   );
   shadow.position.z = desk.position.z + 0.002;
 
-  const { body, cover, leaf, leafFront, leafBack, right, setBindingAngle } = createBook(biography, coverArt);
+  const { body, cover, leaf, leafFront, leafBack, right, setBindingAngle } = createBook(coverArt, authorPage, storyPage);
   body.traverse((part) => {
     if (part.isMesh) part.receiveShadow = true;
   });
@@ -66,27 +66,21 @@ export async function mountBook(canvas, context, biography, coverArt) {
   body.add(shadow);
   scene.add(desk, body);
 
-  const contactPoint = new Vector3();
-  const lineEnd = new Vector3();
-  const contactX = (80 / 768 - 0.5) * PAGE_WIDTH;
-  const contactY = (0.5 - 839 / 1024) * PAGE_HEIGHT;
+  const outerCorner = new Vector3();
   let width = 0;
   let height = 0;
   let previousTurn = -1;
   let previousOpening = -1;
 
-  function getContactLayout() {
-    // Project the contact row onto the page so each icon stays a native link.
-    contactPoint.set(contactX, contactY, 0).applyMatrix4(right.matrixWorld).project(camera);
-    lineEnd.set(contactX + 1, contactY, 0).applyMatrix4(right.matrixWorld).project(camera);
-    const dx = (lineEnd.x - contactPoint.x) * width / 2;
-    const dy = (contactPoint.y - lineEnd.y) * height / 2;
-    return {
-      x: (1 + contactPoint.x) * width / 2,
-      y: (1 - contactPoint.y) * height / 2,
-      angle: Math.atan2(dy, dx),
-      size: MathUtils.clamp(dx * 0.156, 15, 35),
-    };
+  function getSpreadBounds() {
+    // The controls appear after the leaf settles flat against the open cover.
+    const corner = outerCorner.set(PAGE_WIDTH / 2, PAGE_HEIGHT / 2, 0)
+      .applyMatrix4(right.matrixWorld).project(camera);
+    const rightEdge = (1 + corner.x) * width / 2;
+    const top = (1 - corner.y) * height / 2;
+    const spreadWidth = 2 * PAGE_WIDTH * width / (camera.right - camera.left);
+    const spreadHeight = PAGE_HEIGHT * height / (camera.top - camera.bottom);
+    return { left: rightEdge - spreadWidth, top, width: spreadWidth, height: spreadHeight };
   }
 
   function pose(progress, nextWidth, nextHeight) {
@@ -130,5 +124,5 @@ export async function mountBook(canvas, context, biography, coverArt) {
     renderer.render(scene, camera);
   }
 
-  return { pose, getContactLayout };
+  return { pose, getSpreadBounds };
 }

@@ -1,5 +1,5 @@
 import {
-  BoxGeometry, Texture, CatmullRomCurve3, DoubleSide, Group, MathUtils, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry,
+  BoxGeometry, CanvasTexture, Texture, CatmullRomCurve3, DoubleSide, Group, MathUtils, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, PlaneGeometry,
   SRGBColorSpace, Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -21,7 +21,7 @@ function pageRise(distance) {
   return 0.022 * (1 - Math.exp(-distance / 0.12));
 }
 
-export function createBook(biography, coverArt) {
+export function createBook(coverArt, authorPage, storyPage) {
   const body = new Group();
   const cover = new Group();
   cover.position.z = BINDING_Z;
@@ -80,7 +80,7 @@ export function createBook(biography, coverArt) {
   block.position.set(PAGE_WIDTH / 2, 0, (stackBottom + stackTop) / 2);
   body.add(block);
 
-  const right = makePage('right');
+  const right = makePage('right', storyPage);
   right.position.set(PAGE_WIDTH / 2, 0, BINDING_Z);
   bendPage(right, 1, 0, 1);
   const ribbon = makeBookmark();
@@ -92,7 +92,7 @@ export function createBook(biography, coverArt) {
   const leafFront = makePage('blank');
   leafFront.castShadow = true;
   leafFront.position.x = PAGE_WIDTH / 2;
-  const leafBack = makePage('left', biography);
+  const leafBack = makePage('left', authorPage);
   leafBack.position.x = PAGE_WIDTH / 2;
   leafBack.rotation.y = Math.PI;
   leaf.add(leafFront, leafBack);
@@ -101,9 +101,12 @@ export function createBook(biography, coverArt) {
   return { body, cover, leaf, leafFront, leafBack, right, setBindingAngle: binding.setAngle };
 }
 
-function makePage(side, biography) {
+function makePage(side, print) {
   const geometry = new PlaneGeometry(PAGE_WIDTH, PAGE_HEIGHT, PAGE_COLUMNS, 8);
-  return new Mesh(geometry, new MeshStandardMaterial({ map: pageTexture(side, biography), roughness: 1 }));
+  const map = print ? new CanvasTexture(print) : pageTexture(side);
+  map.colorSpace = SRGBColorSpace;
+  map.anisotropy = 4;
+  return new Mesh(geometry, new MeshStandardMaterial({ map, roughness: 1 }));
 }
 
 export function bendPage(page, direction, flex, orientation, clearance = 0) {
