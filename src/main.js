@@ -1,13 +1,14 @@
 import '@fontsource/baskervville/latin-400.css';
 import './styles.css';
+import { enableBookScroll } from './book/scroll.js';
 import { drawCover } from './book/cover.js';
 
 const desktop = document.querySelector('.desktop');
 const stage = desktop.querySelector('.book-stage');
 const canvas = stage.querySelector('.book-canvas');
 const fallback = stage.querySelector('.book-fallback');
-const contact = stage.querySelector('.contact');
-const hint = stage.querySelector('.scroll-hint span');
+const contact = desktop.querySelector('.contact');
+const hint = stage.querySelector('.scroll-hint');
 const mobile = matchMedia('(max-width: 767px), (hover: none) and (pointer: coarse)');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -31,7 +32,8 @@ function update() {
     open = isOpen;
     stage.dataset.open = String(open);
     contact.hidden = !open;
-    hint.textContent = open ? 'Scroll up to close' : 'Scroll to open';
+    hint.setAttribute('aria-expanded', String(open));
+    hint.querySelector('span').textContent = open ? 'Scroll up or click to close' : 'Scroll or click to open';
   }
 
   if (!book || canvas.hidden) return;
@@ -94,7 +96,9 @@ function adapt() {
   void loadBook().then(queueUpdate);
 }
 
-window.addEventListener('scroll', queueUpdate, { passive: true });
+const turnBook = enableBookScroll(desktop, stage, mobile, motion);
+hint.addEventListener('click', () => turnBook(open ? 0 : 1));
+document.body.addEventListener('scroll', queueUpdate, { passive: true });
 window.addEventListener('resize', queueUpdate);
 mobile.addEventListener('change', adapt);
 motion.addEventListener('change', queueUpdate);

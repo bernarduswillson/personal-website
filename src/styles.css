@@ -4,9 +4,14 @@
   background: #222222;
   --serif: "Baskervville", Georgia, serif;
   font-synthesis: none;
+  overflow: hidden;
 }
 
+body { height: 100svh; overflow-y: auto; scroll-snap-type: y mandatory; }
+
 *, *::before, *::after { box-sizing: border-box; }
+/* Allow intermediate scroll positions while the book animates between snap points. */
+body[data-snapping] { scroll-snap-type: none; }
 body, h1, p { margin: 0; }
 [hidden] { display: none !important; }
 
@@ -20,11 +25,23 @@ body, h1, p { margin: 0; }
   white-space: nowrap;
 }
 
-.desktop { height: 235svh; }
+.desktop { position: relative; height: 235svh; }
+.desktop::before, .desktop::after {
+  content: "";
+  position: absolute;
+  height: 1px;
+  width: 1px;
+  pointer-events: none;
+}
+.desktop::before { top: 0; scroll-snap-align: start; }
+.desktop::after { bottom: 0; scroll-snap-align: end; }
+
+body { scrollbar-width: none; }
+body::-webkit-scrollbar { display: none; }
 
 .book-stage {
-  position: sticky;
-  top: 0;
+  position: fixed;
+  inset: 0;
   display: grid;
   place-items: center;
   height: 100svh;
@@ -55,12 +72,18 @@ body, h1, p { margin: 0; }
   gap: 0.7rem;
   transform: translateX(-50%);
   color: #f3e7d6;
+  font: inherit;
   font-size: 0.875rem;
   white-space: nowrap;
-  pointer-events: none;
+  border: 0;
+  background: transparent;
+  padding: 4px 10px;
+  cursor: pointer;
 }
 
-.is-turning .scroll-hint { opacity: 0; }
+.scroll-hint:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.scroll-hint:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.is-turning .scroll-hint:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
 .scroll-hint::after {
   width: 1px;
@@ -72,7 +95,7 @@ body, h1, p { margin: 0; }
 [data-open="true"] .scroll-hint::after { background: linear-gradient(transparent, currentColor); }
 
 .contact {
-  position: absolute;
+  position: fixed;
   left: var(--contact-x, 62%);
   top: var(--contact-y, 56%);
   transform: translateY(-50%) rotate(var(--contact-angle, 0rad));
@@ -180,7 +203,7 @@ body, h1, p { margin: 0; }
 .fallback-page small { font: 0.63em/1.35 system-ui, sans-serif; }
 [data-open="true"] .fallback-cover { display: none; }
 [data-open="true"] .fallback-spread { display: grid; }
-.book-stage:has(.book-fallback:not([hidden])) .contact {
+.desktop:has(.book-fallback:not([hidden])) .contact {
   left: calc(50% + min(8.4svh, 6.35vw));
   top: calc(50% + min(14svh, 10.5vw));
 }
@@ -188,6 +211,8 @@ body, h1, p { margin: 0; }
 .mobile { display: none; }
 
 @media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  :root { overflow: visible; }
+  body { height: auto; overflow: visible; scroll-snap-type: none; }
   .desktop { display: none; }
   .mobile {
     display: grid;
