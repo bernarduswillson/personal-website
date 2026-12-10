@@ -27,7 +27,7 @@ export function createBook(biography, coverArt) {
   cover.position.z = BINDING_Z;
   body.add(cover);
 
-  const wrap = new MeshStandardMaterial({ color: '#f3f3f3', roughness: 0.9 });
+  const wrap = new MeshStandardMaterial({ color: '#ded8cc', roughness: 1 });
   const board = new RoundedBoxGeometry(WIDTH, HEIGHT, COVER_DEPTH, 3, 0.018);
   // Cut the spine-side bevel flush where the flexible jacket meets each board.
   const boardVertices = board.getAttribute('position');
@@ -37,6 +37,7 @@ export function createBook(biography, coverArt) {
   const binding = makeCaseBinding(wrap, HEIGHT, COVER_DEPTH, COVER_Z, BINDING_Z, SHOULDER);
   body.add(binding.mesh);
   const back = new Mesh(board, wrap);
+  back.castShadow = true;
   back.position.set(WIDTH / 2, 0, -COVER_Z);
   body.add(back);
 
@@ -45,6 +46,7 @@ export function createBook(biography, coverArt) {
   coverMap.anisotropy = 4;
   const printedFace = new MeshStandardMaterial({ map: coverMap, roughness: 0.9 });
   const front = new Mesh(board, [wrap, wrap, wrap, wrap, printedFace, wrap]);
+  front.castShadow = true;
   front.position.set(WIDTH / 2, 0, COVER_Z - BINDING_Z);
   cover.add(front);
 
@@ -73,6 +75,7 @@ export function createBook(biography, coverArt) {
   }
   stack.computeVertexNormals();
   const block = new Mesh(stack, [edge, paper, edge, edge, paper, paper]);
+  block.castShadow = true;
   block.position.set(PAGE_WIDTH / 2, 0, (stackBottom + stackTop) / 2);
   body.add(block);
 
@@ -86,6 +89,7 @@ export function createBook(biography, coverArt) {
   const leaf = new Group();
   leaf.position.z = BINDING_Z;
   const leafFront = makePage('blank');
+  leafFront.castShadow = true;
   leafFront.position.x = PAGE_WIDTH / 2;
   const leafBack = makePage('left', biography);
   leafBack.position.x = PAGE_WIDTH / 2;

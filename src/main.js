@@ -65,7 +65,7 @@ async function loadBook() {
     const { mountBook } = await import('./book/scene.js');
     if (mobile.matches) return;
 
-    book = mountBook(canvas, context, biography, coverArt);
+    book = await mountBook(canvas, context, biography, coverArt);
     new ResizeObserver(queueUpdate).observe(stage);
     canvas.hidden = false;
     fallback.hidden = true;

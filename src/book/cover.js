@@ -56,4 +56,10 @@ export async function drawCover(canvas) {
   ctx.letterSpacing = '2px';
   ctx.fillStyle = '#ffffff';
   ctx.fillText('Bernardus Willson', 375, 943);
+
+  // Tint the whole print so the white in the portrait matches the stock at its edges.
+  ctx.globalCompositeOperation = 'multiply';
+  ctx.fillStyle = '#e9e4da';
+  ctx.fillRect(0, 0, 750, 1000);
+  ctx.globalCompositeOperation = 'source-over';
 }

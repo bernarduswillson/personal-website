@@ -30,7 +30,11 @@ body, h1, p { margin: 0; }
   height: 100svh;
   overflow: hidden;
   isolation: isolate;
-  background: linear-gradient(135deg, #f2f0ec, #e6e3dd 70%, #dfdcd6);
+  /* American Walnut Veneer, Poly Haven (CC0), locally graded for this desk. */
+  background:
+    radial-gradient(ellipse at 10% 4%, #ffd8a31b, transparent 59%),
+    linear-gradient(125deg, #26160500 18%, #170d073d 70%, #100b086b),
+    #523c2f url('./assets/walnut-desk.webp') center / cover no-repeat;
 }
 
 .book-canvas {
@@ -50,7 +54,7 @@ body, h1, p { margin: 0; }
   align-items: center;
   gap: 0.7rem;
   transform: translateX(-50%);
-  color: #514f4a;
+  color: #f3e7d6;
   font-size: 0.875rem;
   white-space: nowrap;
   pointer-events: none;
@@ -118,11 +122,11 @@ body, h1, p { margin: 0; }
   width: min(54cqh, 56cqw);
   aspect-ratio: 0.75;
   overflow: hidden;
-  border-left: 1px solid #e8e6e2;
+  border-left: 1px solid #cfc8bb;
   border-radius: 2px 6px 6px 2px;
   color: #242424;
-  background: #f3f3f3;
-  box-shadow: 0.16rem 0.2rem #bdbdbd, 0.24rem 0.29rem #e5e5e5, 0.25rem 0.5rem 1rem #423c332c;
+  background: #e9e4da;
+  box-shadow: 1px 2px #b3a697, 2px 3px #d0c6b6, 3px 4px 4px #21130950, 7px 8px 14px #21130935;
   transform: translateY(-4%);
 }
 .cover-art { display: block; width: 100%; height: 100%; }
@@ -130,7 +134,7 @@ body, h1, p { margin: 0; }
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(135deg, #fff8ec, #dedad4);
+  background: radial-gradient(ellipse at top left, #fffcf6, #e5ded2 85%);
   mix-blend-mode: multiply;
   pointer-events: none;
 }
@@ -144,7 +148,7 @@ body, h1, p { margin: 0; }
   grid-template-columns: 1fr 1fr;
   border: 6px solid #e5e5e5;
   border-radius: 5px;
-  box-shadow: 0.25rem 0.5rem 1rem #423c332c;
+  box-shadow: 2px 3px 4px #21130950, 6px 7px 14px #21130935;
   color: #2a2a2a;
 }
 

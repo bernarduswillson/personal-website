@@ -122,6 +122,20 @@ export function edgeTexture() {
   }, 14);
 }
 
+export function windowTransmission() {
+  return makeTexture(512, 512, (ctx) => {
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.translate(256, 256);
+    ctx.rotate(-0.23);
+    ctx.filter = 'blur(4px)';
+    ctx.fillStyle = '#fff';
+    for (const x of [-153, 5]) {
+      for (const y of [-174, 5]) ctx.fillRect(x, y, 148, 169);
+    }
+  });
+}
+
 export function shadowTexture() {
   return makeTexture(256, 256, (ctx) => {
     ctx.shadowColor = 'rgba(46, 40, 34, 0.32)';
