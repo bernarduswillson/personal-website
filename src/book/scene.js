@@ -31,7 +31,7 @@ export function mountBook(canvas, context, biography, coverArt) {
   scene.add(shadow);
 
   const display = new Group();
-  const { body, cover, leaf, leafFront, leafBack, right } = createBook(biography, coverArt);
+  const { body, cover, leaf, leafFront, leafBack, right, setBindingAngle } = createBook(biography, coverArt);
   display.add(body);
   scene.add(display);
 
@@ -42,6 +42,7 @@ export function mountBook(canvas, context, biography, coverArt) {
   let width = 0;
   let height = 0;
   let previousTurn = -1;
+  let previousOpening = -1;
 
   function getContactLayout() {
     // Project the contact row onto the page so each icon stays a native link.
@@ -75,13 +76,17 @@ export function mountBook(canvas, context, biography, coverArt) {
     key.intensity = MathUtils.lerp(1.4, 2.2, opening);
 
     display.rotation.set(
-      0.035 * (1 - opening) + 0.11 * lift,
+      0.035 * (1 - opening) - 0.024 * lift,
       -0.065 * (1 - opening) + 0.10 * lift,
       0,
     );
     display.position.y = MathUtils.lerp(0.22, 0.10, opening);
     body.position.x = MathUtils.lerp(-WIDTH / 2, 0, opening);
-    cover.rotation.y = -Math.PI * opening;
+    if (opening !== previousOpening) {
+      cover.rotation.y = -Math.PI * opening;
+      setBindingAngle(Math.PI * opening);
+      previousOpening = opening;
+    }
     leaf.rotation.y = -Math.PI * turning;
     if (turning !== previousTurn) {
       const flex = Math.sin(turning * Math.PI);

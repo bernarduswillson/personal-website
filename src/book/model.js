@@ -3,6 +3,7 @@ import {
   SRGBColorSpace, Vector3,
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { makeCaseBinding } from './binding.js';
 import { edgeTexture, pageTexture, ribbonTexture } from './textures.js';
 
 export const WIDTH = 2.62;
@@ -12,6 +13,8 @@ export const PAGE_HEIGHT = HEIGHT - 0.157;
 const COVER_DEPTH = 0.105;
 const COVER_Z = 0.255;
 const BINDING_Z = 0.167;
+const SHOULDER = 0.075;
+const PAGE_COLUMNS = 64;
 
 // Paper leaves the glued edge with a shallow rise before it lies flat.
 function pageRise(distance) {
@@ -26,6 +29,13 @@ export function createBook(biography, coverArt) {
 
   const wrap = new MeshStandardMaterial({ color: '#f3f3f3', roughness: 0.9 });
   const board = new RoundedBoxGeometry(WIDTH, HEIGHT, COVER_DEPTH, 3, 0.018);
+  // Cut the spine-side bevel flush where the flexible jacket meets each board.
+  const boardVertices = board.getAttribute('position');
+  for (let i = 0; i < boardVertices.count; i++) {
+    boardVertices.setX(i, Math.max(boardVertices.getX(i), SHOULDER - WIDTH / 2));
+  }
+  const binding = makeCaseBinding(wrap, HEIGHT, COVER_DEPTH, COVER_Z, BINDING_Z, SHOULDER);
+  body.add(binding.mesh);
   const back = new Mesh(board, wrap);
   back.position.set(WIDTH / 2, 0, -COVER_Z);
   body.add(back);
@@ -55,7 +65,7 @@ export function createBook(biography, coverArt) {
   const paper = new MeshStandardMaterial({ color: '#d2d2d2', roughness: 1 });
   const stackBottom = -COVER_Z + COVER_DEPTH / 2;
   const stackTop = BINDING_Z - 0.001;
-  const stack = new BoxGeometry(PAGE_WIDTH, PAGE_HEIGHT, stackTop - stackBottom, 64, 1, 1);
+  const stack = new BoxGeometry(PAGE_WIDTH, PAGE_HEIGHT, stackTop - stackBottom, PAGE_COLUMNS, 1, 1);
   const stackVertices = stack.getAttribute('position');
   for (let i = 0; i < stackVertices.count; i++) {
     const z = stackVertices.getZ(i);
@@ -70,7 +80,7 @@ export function createBook(biography, coverArt) {
   right.position.set(PAGE_WIDTH / 2, 0, BINDING_Z);
   bendPage(right, 1, 0, 1);
   const ribbon = makeBookmark();
-  ribbon.position.set(0, PAGE_HEIGHT / 2, right.position.z + 0.003);
+  ribbon.position.set(0, PAGE_HEIGHT / 2, right.position.z);
   body.add(right, ribbon);
 
   const leaf = new Group();
@@ -83,11 +93,11 @@ export function createBook(biography, coverArt) {
   leaf.add(leafFront, leafBack);
   body.add(leaf);
 
-  return { body, cover, leaf, leafFront, leafBack, right };
+  return { body, cover, leaf, leafFront, leafBack, right, setBindingAngle: binding.setAngle };
 }
 
 function makePage(side, biography) {
-  const geometry = new PlaneGeometry(PAGE_WIDTH, PAGE_HEIGHT, 64, 8);
+  const geometry = new PlaneGeometry(PAGE_WIDTH, PAGE_HEIGHT, PAGE_COLUMNS, 8);
   return new Mesh(geometry, new MeshStandardMaterial({ map: pageTexture(side, biography), roughness: 1 }));
 }
 
@@ -113,12 +123,13 @@ function makeBookmark() {
   const length = PAGE_HEIGHT + tailLength;
   // Fractions of the page height keep the curve clear of the contact row.
   const path = new CatmullRomCurve3([
-    [width / 2, 0], [0.13, 0.12], [0.186, 0.30], [0.186, 0.42],
+    [width / 2 + 0.009, 0], [0.13, 0.12], [0.186, 0.30], [0.186, 0.42],
     [0.065, 0.53], [0.055, 0.61], [0.12, 0.72], [0.153, 0.80],
     [0.24, 0.89], [0.43, 0.99], [0.53, length / PAGE_HEIGHT],
   ].map(([x, fraction]) => new Vector3(x, -PAGE_HEIGHT * fraction, 0)));
   const rows = 112;
   const columns = 32;
+  const columnWidth = PAGE_WIDTH / PAGE_COLUMNS;
   const cloth = new PlaneGeometry(width, length, columns, rows);
   const vertices = cloth.getAttribute('position');
   const center = new Vector3();
@@ -137,8 +148,13 @@ function makeBookmark() {
       // At the anchor, intersect each fabric strand with the page's top edge.
       const x = row === 0 ? center.x - spread / tangent.y : center.x - tangent.y * spread;
       const y = row === 0 ? 0 : center.y + tangent.x * spread + notch;
-      const crown = 0.003 * (1 - 4 * across ** 2);
-      vertices.setXYZ(index, x, y, pageRise(Math.max(0, x)) + crown - 0.085 * drop ** 2);
+      const crown = 0.0015 * (1 - 4 * across ** 2);
+      // Both paper surfaces interpolate between mesh columns. Lay the fabric
+      // on that same surface and compress its thickness at the glue line.
+      const columnX = Math.floor(x / columnWidth) * columnWidth;
+      const surface = MathUtils.lerp(pageRise(columnX), pageRise(columnX + columnWidth), (x - columnX) / columnWidth);
+      const fabricHeight = (0.0008 + crown) * MathUtils.clamp(x / columnWidth, 0, 1);
+      vertices.setXYZ(index, x, y, surface + fabricHeight - 0.085 * drop ** 2);
     }
   }
   cloth.computeVertexNormals();
