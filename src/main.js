@@ -84,8 +84,9 @@ function update() {
   const threeVisible = book && !canvas.hidden;
   if (threeVisible) book.pose(motion.matches ? Number(open) : progress, stage.clientWidth, stage.clientHeight);
   const clip = threeVisible ? book.getControlClip() : (open ? 'none' : null);
-  if (clip !== 'none' && contact.contains(document.activeElement)) hint.focus({ preventScroll: true });
-  contact.inert = clip !== 'none';
+  const turningOverLinks = clip !== 'none';
+  if (turningOverLinks && contact.contains(document.activeElement)) hint.focus({ preventScroll: true });
+  contact.inert = turningOverLinks;
   contact.hidden = clip === null;
   if (contact.hidden) return;
   contact.style.clipPath = clip;
@@ -125,7 +126,12 @@ async function loadBook() {
     const [{ mountBook }] = await Promise.all([import('./book/scene.js'), coverArt.decode(), printed]);
     if (mobile.matches) return;
 
-    book = await mountBook(canvas, context, coverArt, authorPage, storyPage);
+    const footprint = contact.querySelector('#bookmark-shape');
+    function showBookmarkShape(shape) {
+      footprint.setAttribute('d', shape);
+      contact.toggleAttribute('data-ribbon', Boolean(shape));
+    }
+    book = await mountBook(canvas, context, coverArt, authorPage, storyPage, showBookmarkShape);
     new ResizeObserver(queueUpdate).observe(stage);
     canvas.hidden = false;
     update();
@@ -133,6 +139,7 @@ async function loadBook() {
 
     canvas.addEventListener('webglcontextlost', (event) => {
       event.preventDefault();
+      showBookmarkShape('');
       canvas.hidden = true;
       fallback.hidden = false;
       queueUpdate();

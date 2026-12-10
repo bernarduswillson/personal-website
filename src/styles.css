@@ -159,6 +159,15 @@ body::-webkit-scrollbar { display: none; }
   container-type: size;
   pointer-events: none;
 }
+.contact-print, .bookmark-hit {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.contact[data-ribbon] .contact-print { mask: url(#bookmark-cutout); }
+.bookmark-hit { z-index: 1; overflow: visible; pointer-events: none; }
+.bookmark-surface { pointer-events: fill; cursor: grab; }
 .contact nav, .cv-download {
   position: absolute;
   left: 57.03%;

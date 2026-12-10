@@ -1,13 +1,14 @@
 import {
-  DirectionalLight, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial,
+  AlwaysDepth, LessEqualDepth, DirectionalLight, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial,
   MeshStandardMaterial, MirroredRepeatWrapping, OrthographicCamera, PlaneGeometry, PointLight,
   Scene, SpotLight, SRGBColorSpace, TextureLoader, Vector3, WebGLRenderer,
 } from 'three';
 import { bendPage, createBook, PAGE_HEIGHT, PAGE_WIDTH, WIDTH } from './model.js';
+import { enableBookmark } from './bookmark-input.js';
 import { shadowTexture, windowTransmission } from './textures.js';
 import walnutUrl from '../assets/walnut-desk.webp';
 
-export async function mountBook(canvas, context, coverArt, authorPage, storyPage) {
+export async function mountBook(canvas, context, coverArt, authorPage, storyPage, onBookmarkShape) {
   // Match the same-origin CSS image request so the first frame can reuse the desk texture.
   const walnut = await new TextureLoader().setCrossOrigin(undefined).loadAsync(walnutUrl);
   walnut.colorSpace = SRGBColorSpace;
@@ -17,6 +18,8 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
+  // Refresh room shadows only when a caster moves.
+  renderer.shadowMap.autoUpdate = false;
 
   const scene = new Scene();
   const camera = new OrthographicCamera();
@@ -55,7 +58,7 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
   );
   shadow.position.z = desk.position.z + 0.002;
 
-  const { body, cover, leaf, leafFront, leafBack, right, setBindingAngle } = createBook(coverArt, authorPage, storyPage);
+  const { body, cover, leaf, leafFront, leafBack, right, bookmark, setBindingAngle } = createBook(coverArt, authorPage, storyPage, desk.position.z);
   body.traverse((part) => {
     if (part.isMesh) part.receiveShadow = true;
   });
@@ -66,6 +69,11 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
   body.add(shadow);
   scene.add(desk, body);
 
+  const setBookmarkPose = enableBookmark(canvas, camera, bookmark, () => {
+    renderer.shadowMap.needsUpdate = true;
+    renderer.render(scene, camera);
+    onBookmarkShape(previousTurn === 1 ? bookmark.footprint() : '');
+  });
   const outerCorner = new Vector3();
   const leafPoint = new Vector3();
   let width = 0;
@@ -126,6 +134,11 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
       walnut.offset.set((1 - walnut.repeat.x) / 2, (1 - walnut.repeat.y) / 2);
     }
 
+    const open = progress >= 0.999;
+    const poseChanged = setBookmarkPose(open ? 'open' : progress <= 0.001 ? 'closed' : 'turning');
+    // Only the exposed spread puts the ribbon above both printed leaves.
+    bookmark.mesh.renderOrder = progress >= 0.999 ? 1 : 0;
+    bookmark.mesh.material.depthFunc = open ? AlwaysDepth : LessEqualDepth;
     const opening = MathUtils.smoothstep(progress, 0.06, 0.69);
     const turning = MathUtils.smoothstep(progress, 0.27, 0.94);
     body.position.x = MathUtils.lerp(-WIDTH / 2, 0, opening);
@@ -136,6 +149,7 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
     }
     leaf.rotation.y = -Math.PI * turning;
     if (turning !== previousTurn) {
+      bookmark.turnWithPage(turning);
       const flex = Math.sin(turning * Math.PI);
       const orientation = Math.cos(turning * Math.PI);
       const clearance = 0.012 * (1 - turning);
@@ -143,7 +157,9 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
       bendPage(leafBack, -1, flex, orientation, clearance);
       previousTurn = turning;
     }
+    renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
+    if (poseChanged) onBookmarkShape(open ? bookmark.footprint() : '');
   }
 
   return { pose, getSpreadBounds, getControlClip };
