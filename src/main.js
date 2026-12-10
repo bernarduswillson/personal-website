@@ -8,6 +8,7 @@ const canvas = stage.querySelector('.book-canvas');
 const fallback = stage.querySelector('.book-fallback');
 const contact = desktop.querySelector('.contact');
 const hint = stage.querySelector('.scroll-hint');
+const hintLabel = hint.querySelector('span');
 const mobile = matchMedia('(max-width: 767px), (hover: none) and (pointer: coarse)');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const intro = document.querySelector('.book-intro');
@@ -50,6 +51,21 @@ let book;
 let loading = false;
 let frame = 0;
 let open = false;
+let hintClosesBook = false;
+
+function updateHint(progress) {
+  // Change the instruction in the quiet middle of the turn, while its ink is faded.
+  const closesBook = progress >= 0.5;
+  if (closesBook !== hintClosesBook) {
+    hintClosesBook = closesBook;
+    hintLabel.textContent = closesBook ? 'Scroll up or click to close' : 'Scroll or click to open';
+  }
+  const fade = Math.max(0, 1 - 3 * Math.min(progress, 1 - progress));
+  const ink = fade * fade * (3 - 2 * fade);
+  hint.style.setProperty('--hint-ink', ink);
+  hint.style.setProperty('--hint-shift', `${(closesBook ? 1 : -1) * 5 * (1 - ink)}px`);
+  hint.style.setProperty('--hint-stroke-position', `${100 * progress}%`);
+}
 
 function update() {
   frame = 0;
@@ -58,18 +74,21 @@ function update() {
   const distance = desktop.offsetHeight - stage.offsetHeight;
   const progress = Math.min(1, Math.max(0, -desktop.getBoundingClientRect().top / Math.max(1, distance)));
   const isOpen = progress >= (motion.matches || canvas.hidden ? 0.55 : 0.96);
-  stage.classList.toggle('is-turning', progress > 0.12 && !isOpen && !canvas.hidden && !motion.matches);
+  updateHint(motion.matches ? Number(isOpen) : progress);
   if (open !== isOpen) {
     open = isOpen;
     stage.dataset.open = String(open);
-    contact.hidden = !open;
     hint.setAttribute('aria-expanded', String(open));
-    hint.querySelector('span').textContent = open ? 'Scroll up or click to close' : 'Scroll or click to open';
   }
 
   const threeVisible = book && !canvas.hidden;
   if (threeVisible) book.pose(motion.matches ? Number(open) : progress, stage.clientWidth, stage.clientHeight);
-  if (!open) return;
+  const clip = threeVisible ? book.getControlClip() : (open ? 'none' : null);
+  if (clip !== 'none' && contact.contains(document.activeElement)) hint.focus({ preventScroll: true });
+  contact.inert = clip !== 'none';
+  contact.hidden = clip === null;
+  if (contact.hidden) return;
+  contact.style.clipPath = clip;
 
   let bounds;
   if (threeVisible) {
@@ -141,7 +160,7 @@ function adapt() {
 }
 
 const turnBook = enableBookScroll(desktop, stage, mobile, motion);
-hint.addEventListener('click', () => turnBook(open ? 0 : 1));
+hint.addEventListener('click', () => turnBook(hintClosesBook ? 0 : 1));
 document.body.addEventListener('scroll', queueUpdate, { passive: true });
 window.addEventListener('resize', queueUpdate);
 mobile.addEventListener('change', adapt);

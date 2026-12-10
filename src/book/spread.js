@@ -43,7 +43,6 @@ function printPage(canvas, left, paint) {
   ctx.letterSpacing = '0px';
   ctx.fillStyle = '#a99d8c';
   ctx.fillRect(start, 121, end - start, 1);
-  ctx.fillRect(start, 844, end - start, 1);
 
   ctx.fillStyle = ink;
   paint(ctx, start);
@@ -58,30 +57,16 @@ function printAuthor(ctx, x, biography, aside, image) {
   if (image.naturalWidth) {
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
-    ctx.drawImage(image, 186, 139, 363, 242);
+    ctx.drawImage(image, 206, 169, 330, 220);
     ctx.restore();
   }
   ctx.font = '65px ' + serif;
-  ctx.fillText('Before the first line.', x - 2, 464);
+  ctx.fillText('Before the first line.', x - 2, 510);
   ctx.font = '36px ' + serif;
-  wrapText(ctx, biography, x, 545, 580, 47);
+  wrapText(ctx, biography, x, 592, 580, 50);
   ctx.fillStyle = quietInk;
   ctx.font = 'italic 32px ' + serif;
-  wrapText(ctx, aside, x, 791, 580, 40);
-}
-
-function printExcerpt(ctx, x, y, fragments) {
-  ctx.fillStyle = ink;
-  ctx.font = '36px ' + serif;
-  for (const fragment of fragments) {
-    if (typeof fragment === 'number') {
-      ctx.fillRect(x, y - 24, fragment, 24);
-      x += fragment;
-    } else {
-      ctx.fillText(fragment, x, y);
-      x += ctx.measureText(fragment).width;
-    }
-  }
+  wrapText(ctx, aside, x, 898, 580, 40);
 }
 
 export async function printSpread(left, right, biography, aside, invitation) {
@@ -93,15 +78,17 @@ export async function printSpread(left, right, biography, aside, invitation) {
   printPage(left, true, (ctx, x) => printAuthor(ctx, x, biography, aside, image));
   printPage(right, false, (ctx, x) => {
     ctx.font = 'italic 88px ' + serif;
-    ctx.fillText('Beneath', x - 3, 300);
-    ctx.fillText('the ink.', x - 3, 389);
+    ctx.fillText('Beneath', x - 3, 266);
+    ctx.fillText('the ink.', x - 3, 355);
 
-    printExcerpt(ctx, x, 505, ['I crossed out ', 148, '.']);
-    ctx.fillText('A page later, my thumb still knew', x, 587);
-    ctx.fillText('the shape of the letters.', x, 638);
+    ctx.font = '36px ' + serif;
+    ctx.fillText('These pages end before', x, 447);
+    ctx.fillText('my story does.', x, 494);
+    ctx.fillText('A few lines from the missing chapters', x, 561);
+    ctx.fillText('found their way into my CV.', x, 608);
 
     ctx.font = 'italic 32px ' + serif;
     ctx.fillStyle = quietInk;
-    wrapText(ctx, invitation, x, 791, 570, 42);
+    wrapText(ctx, invitation, x, 765, 575, 42);
   });
 }

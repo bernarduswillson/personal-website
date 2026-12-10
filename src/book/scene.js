@@ -67,13 +67,14 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
   scene.add(desk, body);
 
   const outerCorner = new Vector3();
+  const leafPoint = new Vector3();
   let width = 0;
   let height = 0;
   let previousTurn = -1;
   let previousOpening = -1;
 
   function getSpreadBounds() {
-    // The controls appear after the leaf settles flat against the open cover.
+    // The fixed right page anchors the DOM print even while the book slides sideways.
     const corner = outerCorner.set(PAGE_WIDTH / 2, PAGE_HEIGHT / 2, 0)
       .applyMatrix4(right.matrixWorld).project(camera);
     const rightEdge = (1 + corner.x) * width / 2;
@@ -81,6 +82,27 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
     const spreadWidth = 2 * PAGE_WIDTH * width / (camera.right - camera.left);
     const spreadHeight = PAGE_HEIGHT * height / (camera.top - camera.bottom);
     return { left: rightEdge - spreadWidth, top, width: spreadWidth, height: spreadHeight };
+  }
+
+  function getControlClip() {
+    if (previousTurn <= 0) return null;
+    if (previousTurn >= 0.5) return 'none';
+
+    // In the straight-on camera each mesh row projects to one horizontal scanline.
+    // Clip the HTML at the furthest point of the curled sheet on each scanline.
+    const { widthSegments, heightSegments } = leafFront.geometry.parameters;
+    const vertices = leafFront.geometry.getAttribute('position');
+    const edge = [];
+    for (let row = 0; row <= heightSegments; row++) {
+      let extent = 0;
+      for (let column = 0; column <= widthSegments; column++) {
+        const index = row * (widthSegments + 1) + column;
+        leafPoint.fromBufferAttribute(vertices, index).applyMatrix4(leafFront.matrixWorld);
+        extent = Math.max(extent, leafPoint.x - body.position.x);
+      }
+      edge.push(`${50 + 50 * extent / PAGE_WIDTH}% ${100 * row / heightSegments}%`);
+    }
+    return `polygon(${edge.join(', ')}, 100% 100%, 100% 0%)`;
   }
 
   function pose(progress, nextWidth, nextHeight) {
@@ -124,5 +146,5 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
     renderer.render(scene, camera);
   }
 
-  return { pose, getSpreadBounds };
+  return { pose, getSpreadBounds, getControlClip };
 }

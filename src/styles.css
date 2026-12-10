@@ -111,6 +111,7 @@ body::-webkit-scrollbar { display: none; }
 }
 
 .scroll-hint {
+  --hint-ink: 1;
   position: absolute;
   bottom: clamp(1rem, 3.1vh, 2.6rem);
   left: 50%;
@@ -122,6 +123,7 @@ body::-webkit-scrollbar { display: none; }
   color: #f3e7d6;
   font: inherit;
   font-size: 0.875rem;
+  min-inline-size: 15em;
   white-space: nowrap;
   border: 0;
   background: transparent;
@@ -129,18 +131,28 @@ body::-webkit-scrollbar { display: none; }
   cursor: pointer;
 }
 
-.scroll-hint:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.scroll-hint span {
+  opacity: var(--hint-ink);
+  transform: translateY(var(--hint-shift, 0px));
+  text-decoration: underline solid transparent 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 180ms ease;
+}
+.scroll-hint:hover span { text-decoration-color: currentColor; }
 .scroll-hint:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-.is-turning .scroll-hint:not(:focus-visible) { opacity: 0; pointer-events: none; }
 
 .scroll-hint::after {
-  width: 1px;
+  width: 3px;
   height: 1.15rem;
-  background: linear-gradient(currentColor, transparent);
+  background:
+    radial-gradient(ellipse 1.5px 0.7rem at 50% var(--hint-stroke-position, 0%), currentColor 35%, transparent),
+    linear-gradient(#f3e7d64d, #f3e7d64d) center / 1px 100% no-repeat;
   content: "";
 }
 
-[data-open="true"] .scroll-hint::after { background: linear-gradient(transparent, currentColor); }
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint span { transition: none; }
+}
 
 .contact {
   position: fixed;
@@ -149,27 +161,28 @@ body::-webkit-scrollbar { display: none; }
 }
 .contact nav, .cv-download {
   position: absolute;
-  top: 88%;
+  left: 57.03%;
   transform: translateY(-50%);
   pointer-events: auto;
 }
 .contact nav {
-  left: 57.03%;
+  --icon-padding: clamp(6px, 0.8cqw, 10px);
+  top: 87%;
+  margin-left: calc(0px - var(--icon-padding));
   display: flex;
   gap: clamp(2px, 0.45cqw, 6px);
 }
 .contact nav a {
   display: grid;
   place-items: center;
-  width: clamp(26px, 4.1cqw, 44px);
-  aspect-ratio: 1;
+  padding: var(--icon-padding);
   border-radius: 50%;
 }
-.contact img { width: 52%; height: 52%; opacity: 0.82; }
+.contact nav img { width: clamp(20px, 2.9cqw, 35px); height: auto; opacity: 0.82; }
 .contact nav a:hover, .contact nav a:focus-visible { background: #65513b1f; }
 .contact a:focus-visible { outline: 2px solid #55483b; outline-offset: 2px; }
 .cv-download {
-  left: 5.21%;
+  top: 65.5%;
   display: inline-flex;
   align-items: baseline;
   gap: 0.75em;
@@ -183,10 +196,11 @@ body::-webkit-scrollbar { display: none; }
   font: 500 0.63em/1 system-ui, sans-serif;
   letter-spacing: 0.08em;
 }
-.cv-download:hover span, .cv-download:focus-visible span {
-  text-decoration: underline;
+.cv-download span {
+  text-decoration: underline solid #796f64 1px;
   text-underline-offset: 0.2em;
 }
+.cv-download:hover span, .cv-download:focus-visible span { text-decoration-color: currentColor; }
 
 .book-fallback {
   width: 100%;
