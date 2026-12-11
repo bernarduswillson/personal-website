@@ -71,8 +71,12 @@ function update() {
   frame = 0;
   if (mobile.matches) return;
 
-  const distance = desktop.offsetHeight - stage.offsetHeight;
-  const progress = Math.min(1, Math.max(0, -desktop.getBoundingClientRect().top / Math.max(1, distance)));
+  const pages = desktop.getBoundingClientRect();
+  const viewport = stage.getBoundingClientRect();
+  const distance = Math.max(1, pages.height - viewport.height);
+  const offset = viewport.top - pages.top;
+  // At fractional display scales the last reachable scroll position can be a pixel short.
+  const progress = offset >= distance - 1 ? 1 : Math.max(0, offset / distance);
   const isOpen = progress >= (motion.matches || canvas.hidden ? 0.55 : 0.96);
   updateHint(motion.matches ? Number(isOpen) : progress);
   if (open !== isOpen) {
