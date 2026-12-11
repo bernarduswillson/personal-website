@@ -128,6 +128,7 @@ async function loadBook() {
 
     const footprint = contact.querySelector('#bookmark-shape');
     function showBookmarkShape(shape) {
+      if (footprint.getAttribute('d') === shape) return;
       footprint.setAttribute('d', shape);
       contact.toggleAttribute('data-ribbon', Boolean(shape));
     }

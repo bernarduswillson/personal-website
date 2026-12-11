@@ -72,7 +72,7 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
   const setBookmarkPose = enableBookmark(canvas, camera, bookmark, () => {
     renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
-    onBookmarkShape(previousTurn === 1 ? bookmark.footprint() : '');
+    onBookmarkShape(previousTurn > 0 ? bookmark.footprint() : '');
   });
   const outerCorner = new Vector3();
   const leafPoint = new Vector3();
@@ -150,7 +150,8 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
       previousOpening = opening;
     }
     leaf.rotation.y = -Math.PI * turning;
-    if (turning !== previousTurn) {
+    const leafMoved = turning !== previousTurn;
+    if (leafMoved) {
       bookmark.turnWithPage(turning);
       const flex = Math.sin(turning * Math.PI);
       const orientation = Math.cos(turning * Math.PI);
@@ -160,7 +161,8 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
       previousTurn = turning;
     }
     renderer.render(scene, camera);
-    if (poseChanged) onBookmarkShape(open ? bookmark.footprint() : '');
+    // The HTML ink needs the folded cloth's silhouette while any of the right page is exposed.
+    if (poseChanged || leafMoved) onBookmarkShape(turning > 0 ? bookmark.footprint() : '');
   }
 
   return { pose, getSpreadBounds, getControlClip };
