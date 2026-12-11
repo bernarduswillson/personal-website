@@ -233,7 +233,7 @@ body::-webkit-scrollbar { display: none; }
   transition: transform 380ms ease-in-out;
 }
 .cv-download:is(:hover, :focus-visible) span::after { transform: scaleX(1); }
-.cv-download:is(:hover, :focus-visible) small { transform: translateY(0.24em); }
+.cv-download:is(:hover, :focus-visible) small { transform: translate(0.15em, -0.15em); }
 
 @media (prefers-reduced-motion: reduce) {
   .contact nav a, .cv-download span::after, .cv-download small {
