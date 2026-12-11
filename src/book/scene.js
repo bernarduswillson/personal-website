@@ -62,7 +62,7 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
   body.traverse((part) => {
     if (part.isMesh) part.receiveShadow = true;
   });
-  body.position.y = 0.16;
+  body.position.set(-WIDTH / 2, 0.16, 0);
   // The contact shadow belongs to the resting board, in the book's local coordinates.
   shadow.position.x = WIDTH / 2;
   shadow.scale.set(WIDTH * 1.23, 4.46, 1);
@@ -82,7 +82,7 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
   let previousOpening = -1;
 
   function getSpreadBounds() {
-    // The fixed right page anchors the DOM print even while the book slides sideways.
+    // Project the right page into the moving camera so its links follow the print.
     const corner = outerCorner.set(PAGE_WIDTH / 2, PAGE_HEIGHT / 2, 0)
       .applyMatrix4(right.matrixWorld).project(camera);
     const rightEdge = (1 + corner.x) * width / 2;
@@ -119,7 +119,7 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
       width = nextWidth;
       height = nextHeight;
       renderer.setSize(width, height, false);
-      // Frame both poses at once so the grain and window projection stay fixed on screen.
+      // Keep the same scale throughout the pan.
       const aspect = width / height;
       const framing = Math.max(5.23, 5.93 / aspect);
       camera.left = -framing * aspect / 2;
@@ -127,7 +127,7 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
       camera.top = framing / 2;
       camera.bottom = -camera.top;
       camera.updateProjectionMatrix();
-      const deskWidth = Math.max(14, framing * aspect + 2);
+      const deskWidth = Math.max(14, framing * aspect + WIDTH + 2);
       const deskHeight = Math.max(10, framing + 2);
       desk.scale.set(deskWidth, deskHeight, 1);
       walnut.repeat.set(deskWidth / 10, deskHeight / 7.2);
@@ -141,7 +141,9 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
     bookmark.mesh.material.depthFunc = open ? AlwaysDepth : LessEqualDepth;
     const opening = MathUtils.smoothstep(progress, 0.06, 0.69);
     const turning = MathUtils.smoothstep(progress, 0.27, 0.94);
-    body.position.x = MathUtils.lerp(-WIDTH / 2, 0, opening);
+    if (opening !== previousOpening || turning !== previousTurn || poseChanged) renderer.shadowMap.needsUpdate = true;
+    // Scroll already eases the full turn. Give the camera that whole interval to reframe.
+    camera.position.x = body.position.x + WIDTH / 2 * (1 - progress);
     if (opening !== previousOpening) {
       cover.rotation.y = -Math.PI * opening;
       setBindingAngle(Math.PI * opening);
@@ -157,7 +159,6 @@ export async function mountBook(canvas, context, coverArt, authorPage, storyPage
       bendPage(leafBack, -1, flex, orientation, clearance);
       previousTurn = turning;
     }
-    renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
     if (poseChanged) onBookmarkShape(open ? bookmark.footprint() : '');
   }

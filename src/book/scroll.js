@@ -1,4 +1,4 @@
-const FULL_TURN_MS = 1600;
+const FULL_TURN_MS = 2200;
 const WHEEL_PAUSE_MS = 180;
 const REVERSE_TRAVEL_PX = 12;
 
@@ -37,7 +37,8 @@ export function enableBookScroll(desktop, stage, mobile, motion) {
     const started = performance.now();
     function advance(time) {
       const t = Math.min(1, Math.max(0, time - started) / duration);
-      const eased = t * t * (3 - 2 * t);
+      // Peak speed at 40% leaves a long coast with zero acceleration at rest.
+      const eased = 1 - (1 - t) ** 4 * (1 + 4 * t + 10 * t * t);
       const progress = start + (next - start) * eased;
       scroller.scrollTo({ top: desktop.offsetTop + progress * scrollRange(), behavior: 'instant' });
       if (t < 1) frame = requestAnimationFrame(advance);
