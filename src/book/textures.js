@@ -26,8 +26,41 @@ function makeTexture(width, height, paint, grain = 0) {
   return texture;
 }
 
+function drawMarbling(ctx, width, height) {
+  ctx.save();
+  ctx.translate(-width, 0);
+  const swirls = [
+    [0.25 * width, 0.20 * height, 125, 2.1],
+    [1.22 * width, 0.05 * height, 155, -1.8],
+    [0.93 * width, 0.57 * height, 176, 2.3],
+    [0.06 * width, 0.91 * height, 155, -1.9],
+    [1.86 * width, 0.84 * height, 180, -2.1],
+  ];
+  for (let line = 0; line < 72; line++) {
+    const baseline = line * 16 - 240 + 3 * Math.sin(line * 1.7);
+    ctx.beginPath();
+    for (let u = -160; u <= width * 2 + 160; u += 5) {
+      let x = u;
+      let y = baseline + u * 0.12 + 20 * Math.sin(u / 86 + baseline / 125);
+      for (const [cx, cy, radius, twist] of swirls) {
+        const dx = x - cx;
+        const dy = y - cy;
+        const angle = twist * Math.exp(-(dx * dx + dy * dy) / (radius * radius));
+        x = cx + dx * Math.cos(angle) - dy * Math.sin(angle);
+        y = cy + dx * Math.sin(angle) + dy * Math.cos(angle);
+      }
+      if (u === -160) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    }
+    ctx.strokeStyle = 'rgba(116, 94, 69, 0.17)';
+    ctx.lineWidth = 1 + 0.45 * Math.cos(line);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
 export function pageTexture(side) {
-  return makeTexture(256, 256, (ctx, width, height) => {
+  return makeTexture(512, 704, (ctx, width, height) => {
     const left = side === 'endpaper';
     const paper = ctx.createLinearGradient(left ? width : 0, 0, left ? 0 : width, 0);
     paper.addColorStop(0, '#cdc5b8');
@@ -35,6 +68,7 @@ export function pageTexture(side) {
     paper.addColorStop(1, '#f7f2e9');
     ctx.fillStyle = paper;
     ctx.fillRect(0, 0, width, height);
+    if (side === 'blank') drawMarbling(ctx, width, height);
   }, 3);
 }
 
