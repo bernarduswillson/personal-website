@@ -14,7 +14,7 @@ export const PAGE_HEIGHT = HEIGHT - 0.157;
 const COVER_DEPTH = 0.105;
 const COVER_Z = 0.255;
 const BINDING_Z = 0.167;
-const SHOULDER = 0.075;
+const SHOULDER = 0.045;
 const PAGE_COLUMNS = 64;
 
 // Paper leaves the glued edge with a shallow rise before it lies flat.
@@ -32,7 +32,8 @@ export function createBook(coverArt, authorPage, storyPage, deskZ) {
   cover.position.z = BINDING_Z;
   body.add(cover);
 
-  const wrap = new MeshStandardMaterial({ color: '#ded8cc', roughness: 1 });
+  // The unprinted jacket meets the paper stock in the cover artwork at the shoulder.
+  const wrap = new MeshStandardMaterial({ color: '#e9e4da', roughness: 0.9 });
   const board = new RoundedBoxGeometry(WIDTH, HEIGHT, COVER_DEPTH, 3, 0.018);
   // Cut the spine-side bevel flush where the flexible jacket meets each board.
   const boardVertices = board.getAttribute('position');
@@ -50,7 +51,7 @@ export function createBook(coverArt, authorPage, storyPage, deskZ) {
   coverMap.colorSpace = SRGBColorSpace;
   coverMap.anisotropy = 4;
   coverMap.needsUpdate = true;
-  const printedFace = new MeshStandardMaterial({ map: coverMap, roughness: 0.9 });
+  const printedFace = new MeshStandardMaterial({ map: coverMap, roughness: wrap.roughness });
   const front = new Mesh(board, [wrap, wrap, wrap, wrap, printedFace, wrap]);
   front.castShadow = true;
   front.position.set(WIDTH / 2, 0, COVER_Z - BINDING_Z);

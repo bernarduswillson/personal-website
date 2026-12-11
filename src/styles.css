@@ -155,6 +155,7 @@ body::-webkit-scrollbar { display: none; }
 }
 
 .contact {
+  --ink-ease: cubic-bezier(0.22, 0.68, 0.22, 1);
   position: fixed;
   container-type: size;
   pointer-events: none;
@@ -186,9 +187,14 @@ body::-webkit-scrollbar { display: none; }
   place-items: center;
   padding: var(--icon-padding);
   border-radius: 50%;
+  transition: background-color 220ms ease-in-out;
 }
-.contact nav img { width: clamp(20px, 2.9cqw, 35px); height: auto; opacity: 0.82; }
-.contact nav a:hover, .contact nav a:focus-visible { background: #65513b1f; }
+.contact nav img {
+  width: clamp(20px, 2.9cqw, 35px);
+  height: auto;
+  opacity: 0.82;
+}
+.contact nav a:is(:hover, :focus-visible) { background-color: #65513b1f; }
 .contact a:focus-visible { outline: 2px solid #55483b; outline-offset: 2px; }
 .cv-download {
   top: 65.5%;
@@ -204,12 +210,37 @@ body::-webkit-scrollbar { display: none; }
   color: #55483b;
   font: 500 0.63em/1 system-ui, sans-serif;
   letter-spacing: 0.08em;
+  transition: transform 260ms var(--ink-ease);
 }
 .cv-download span {
-  text-decoration: underline solid #796f64 1px;
-  text-underline-offset: 0.2em;
+  position: relative;
 }
-.cv-download:hover span, .cv-download:focus-visible span { text-decoration-color: currentColor; }
+.cv-download span::before,
+.cv-download span::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -0.06em;
+}
+.cv-download span::before {
+  height: 1px;
+  background: #796f64;
+}
+.cv-download span::after {
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 380ms ease-in-out;
+}
+.cv-download:is(:hover, :focus-visible) span::after { transform: scaleX(1); }
+.cv-download:is(:hover, :focus-visible) small { transform: translateY(0.24em); }
+
+@media (prefers-reduced-motion: reduce) {
+  .contact nav a, .cv-download span::after, .cv-download small {
+    transition: none;
+  }
+  .cv-download:is(:hover, :focus-visible) small { transform: none; }
+}
 
 .book-fallback {
   width: 100%;

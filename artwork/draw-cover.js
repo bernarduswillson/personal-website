@@ -2,16 +2,16 @@ import portraitUrl from './bernardus-portrait.webp';
 
 function drawReview(ctx, x, lines, reviewer) {
   const firstBaseline = 494;
-  const lineHeight = 33;
+  const lineHeight = 31;
   ctx.fillStyle = '#242424';
   ctx.letterSpacing = '0px';
-  ctx.font = '29px Baskervville, Georgia, serif';
+  ctx.font = '27px Baskervville, Georgia, serif';
   lines.forEach((line, index) => ctx.fillText(line, x, firstBaseline + index * lineHeight));
 
   ctx.fillStyle = '#4a4a4a';
-  ctx.font = '19px Helvetica, Arial, sans-serif';
-  ctx.letterSpacing = '1.6px';
-  ctx.fillText(reviewer, x, firstBaseline + (lines.length - 1) * lineHeight + 39);
+  ctx.font = '18px Helvetica, Arial, sans-serif';
+  ctx.letterSpacing = '1.5px';
+  ctx.fillText(reviewer, x, firstBaseline + (lines.length - 1) * lineHeight + 36);
 }
 
 // Master artwork for exporting the full-size and preview WebPs used by the site.
@@ -49,8 +49,8 @@ export async function drawCover(canvas) {
   ctx.fillStyle = '#454545';
   ctx.fillText('A Software Engineer', 375, 283);
 
-  drawReview(ctx, 115, ['“Bill Gates', 'reminds me', 'of him.”'], 'HIS MUM');
-  drawReview(ctx, 635, ['“I do most', 'of the work.”'], 'HIS LAPTOP');
+  drawReview(ctx, 115, ['“I do most', 'of the work.”'], 'HIS AI ASSISTANT');
+  drawReview(ctx, 635, ['“Finally, a book', 'about me.”'], 'HIS EGO');
 
   ctx.font = '52px Baskervville, Georgia, serif';
   ctx.letterSpacing = '2px';
