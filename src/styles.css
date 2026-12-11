@@ -323,8 +323,24 @@ body::-webkit-scrollbar { display: none; }
     font: 400 1.125rem/1.5 var(--serif);
     text-wrap: balance;
   }
-  .mobile-links { display: flex; align-items: center; gap: 0.85rem; font: 400 1.1rem var(--serif); }
-  .mobile-links a { color: inherit; padding-block: 0.7rem; text-underline-offset: 0.22em; }
-  .mobile-links span { color: #796955; }
+  .mobile-actions { display: grid; justify-items: center; gap: 0.35rem; }
+  .mobile-cv {
+    padding: 0.75rem;
+    color: inherit;
+    font: 400 1.1rem var(--serif);
+    text-underline-offset: 0.22em;
+  }
+  .mobile-socials { display: flex; gap: 0.3rem; }
+  .mobile-socials a {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    transition: background-color 180ms ease;
+  }
+  .mobile-socials img { width: 22px; height: 22px; opacity: 0.82; }
+  .mobile-socials a:is(:hover, :active, :focus-visible) { background-color: #65513b1f; }
+  .mobile-actions a:focus-visible { outline: 2px solid var(--title-ink); outline-offset: 2px; }
   .mobile-note { font: italic 0.95rem/1.4 var(--serif); color: #675e54; }
 }
