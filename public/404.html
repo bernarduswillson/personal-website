@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#eee9df">
+    <title>Page not found — Bernardus Willson</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+        padding: 2rem 1.5rem;
+        background: #eee9df;
+        color: #332e29;
+        font-family: Georgia, serif;
+        text-align: center;
+      }
+      .folio {
+        margin: 0;
+        font: 500 .8rem/1.5 system-ui, sans-serif;
+        letter-spacing: .2em;
+      }
+      h1 {
+        max-width: 13ch;
+        margin: 1.2rem auto;
+        font-size: clamp(2.5rem, 6vw, 4.2rem);
+        font-style: italic;
+        font-weight: 400;
+        line-height: 1.04;
+        letter-spacing: -.045em;
+        text-wrap: balance;
+      }
+      h1::after {
+        content: "";
+        display: block;
+        width: 3.75rem;
+        height: 1px;
+        margin: 1.7rem auto 0;
+        background: #8f7962;
+      }
+      a {
+        display: inline-block;
+        padding: .75rem;
+        color: inherit;
+        text-underline-offset: .25em;
+      }
+      a:hover, a:focus-visible { text-decoration-thickness: 2px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p class="folio">404</p>
+      <h1>This page slipped out of the book.</h1>
+      <a href="/">Back to the cover <span aria-hidden="true">↗</span></a>
+    </main>
+  </body>
+</html>

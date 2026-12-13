@@ -1,5 +1,8 @@
 {
-  "rewrites": [
-    { "source": "/cv", "destination": "/api/cv" }
+  "routes": [
+    { "src": "^/CV_Bernardus%20Willson\\.pdf$", "status": 308, "headers": { "Location": "/cv" } },
+    { "src": "^/cv/?$", "dest": "/api/cv" },
+    { "handle": "filesystem" },
+    { "src": "/(.*)", "dest": "/404.html", "status": 404 }
   ]
 }
