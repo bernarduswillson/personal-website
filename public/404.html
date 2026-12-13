@@ -29,12 +29,15 @@
       h1 {
         max-width: 13ch;
         margin: 1.2rem auto;
-        font-size: clamp(2.5rem, 6vw, 4.2rem);
+        font-size: clamp(2.5rem, 4vw, 4.2rem);
         font-style: italic;
         font-weight: 400;
         line-height: 1.04;
         letter-spacing: -.045em;
         text-wrap: balance;
+      }
+      @media (max-width: 767px), (hover: none) and (pointer: coarse) {
+        h1 { font-size: clamp(2.65rem, 11.5vw, 3.5rem); }
       }
       h1::after {
         content: "";
@@ -45,19 +48,46 @@
         background: #8f7962;
       }
       a {
-        display: inline-block;
+        display: inline-flex;
+        align-items: baseline;
+        gap: .75em;
         padding: .75rem;
         color: inherit;
-        text-underline-offset: .25em;
+        text-decoration: none;
       }
-      a:hover, a:focus-visible { text-decoration-thickness: 2px; }
+      a span {
+        position: relative;
+        box-shadow: 0 1px #796f64;
+      }
+      a span::after {
+        content: "";
+        position: absolute;
+        inset: auto 0 -1px;
+        height: 2px;
+        background: currentColor;
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 380ms ease-in-out;
+      }
+      a small {
+        color: #55483b;
+        font: 500 .63em/1 system-ui, sans-serif;
+        transition: transform 260ms cubic-bezier(.22, .68, .22, 1);
+      }
+      a:is(:hover, :focus-visible) span::after { transform: scaleX(1); }
+      a:is(:hover, :focus-visible) small { transform: translate(.15em, -.15em); }
+      a:focus-visible { outline: 2px solid #55483b; outline-offset: 2px; }
+      @media (prefers-reduced-motion: reduce) {
+        a span::after, a small { transition: none; }
+        a:is(:hover, :focus-visible) small { transform: none; }
+      }
     </style>
   </head>
   <body>
     <main>
       <p class="folio">404</p>
       <h1>This page slipped out of the book.</h1>
-      <a href="/">Back to the cover <span aria-hidden="true">↗</span></a>
+      <a href="/"><span>Back to the cover</span><small aria-hidden="true">↗</small></a>
     </main>
   </body>
 </html>
