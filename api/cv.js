@@ -18,7 +18,7 @@ export default async function serveCv(req, res) {
       'Content-Disposition': 'inline; filename="CV_Bernardus Willson.pdf"',
       'Content-Length': pdf.length,
       'Cache-Control': 'public, max-age=0, must-revalidate',
-      Link: '<https://bewe.vercel.app/cv>; rel="canonical"',
+      Link: '<https://bw.is-a.dev/cv>; rel="canonical"',
     });
     res.end(req.method === 'HEAD' ? undefined : pdf);
   } catch (error) {
